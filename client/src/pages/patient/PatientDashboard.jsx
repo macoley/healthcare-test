@@ -28,10 +28,18 @@ export const PatientDashboard = () => {
           userService.getTrends().catch(() => ({ trends: [] })),
         ]);
         setStats(statsResponse.stats);
-        const appointments = appointmentsResponse.appointments || [];
+
+        const belongsToCurrentUser = (record) => {
+          const patientId = record?.patient?._id;
+          return String(patientId) === String(user?._id);
+        };
+
+        const appointments = (appointmentsResponse.appointments || []).filter(belongsToCurrentUser);
         setRecentAppointments(appointments.slice(0, 3));
-        const analyses = analysesResponse.analyses || [];
+
+        const analyses = (analysesResponse.analyses || []).filter(belongsToCurrentUser);
         setRecentAnalyses(analyses.slice(0, 3));
+        
         setTrends(trendsResponse.trends || []);
       } catch (error) {
         console.error('Failed to fetch data:', error);
@@ -41,7 +49,7 @@ export const PatientDashboard = () => {
     };
 
     fetchData();
-  }, []);
+  }, [user]);
 
   if (loading) {
     return <div className="text-center py-12">Loading...</div>;
